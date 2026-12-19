@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BudPointer - PowerPoint Presenter</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>BudPointer <span class="badge">Beta</span></h1>
+            <p>Controle suas apresentações usando seus Galaxy Buds</p>
+        </header>
+
+        <div class="status-panel">
+            <div class="status-item">
+                <span class="label">Servidor WebSocket</span>
+                <span class="value" id="ws-status">Desconectado</span>
+            </div>
+            <div class="status-item">
+                <span class="label">Fones Ativos</span>
+                <span class="value" id="buds-status">Aguardando dados...</span>
+            </div>
+            <div class="status-item highlight">
+                <span class="label">Laser Virtual (F12)</span>
+                <span class="value" id="laser-status">Inativo</span>
+            </div>
+        </div>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <h3>Modo de Uso</h3>
+                <div class="mode-selector">
+                    <label class="radio-card">
+                        <input type="radio" name="usage-mode" value="hand" checked onchange="sendSettings()">
+                        <div class="card-content">
+                            <span class="icon">🖐️</span>
+                            <h4>Na Mão</h4>
+                            <p>Controle estilo LG Magic Remote</p>
+                        </div>
+                    </label>
+                    <label class="radio-card">
+                        <input type="radio" name="usage-mode" value="head" onchange="sendSettings()">
+                        <div class="card-content">
+                            <span class="icon">🎧</span>
+                            <h4>Na Cabeça</h4>
+                            <p>Mova a cabeça para controlar</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Sensibilidade do Mouse</h3>
+                <div class="slider-container">
+                    <label>Eixo X (Horizontal): <span id="sens-x-val">15</span></label>
+                    <input type="range" id="sens-x" min="1" max="100" value="15" oninput="updateVal('sens-x'); sendSettings()">
+                </div>
+                <div class="slider-container">
+                    <label>Eixo Y (Vertical): <span id="sens-y-val">15</span></label>
+                    <input type="range" id="sens-y" min="1" max="100" value="15" oninput="updateVal('sens-y'); sendSettings()">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Filtro de Fone</h3>
+                <p class="desc">Escolha qual fone comandará o Laser. O botão de passar slide funcionará no fone que você tocar.</p>
+                <div class="select-container">
+                    <select id="side-filter" onchange="sendSettings()">
+                        <option value="both">Ambos (Padrão)</option>
+                        <option value="0">Apenas Esquerdo (ID 0)</option>
+                        <option value="1">Apenas Direito (ID 1)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>Como usar</h3>
+            <ul>
+                <li><strong>Mover o Mouse:</strong> Pressione <code>F12</code> para ativar/desativar o cursor do mouse e aponte com o fone.</li>
+                <li><strong>Próximo Slide:</strong> Dê <kbd>1 Toque</kbd> no fone.</li>
+                <li><strong>Slide Anterior:</strong> Dê <kbd>2 Toques</kbd> rápidos no fone (Seta Esquerda).</li>
+                <li><strong>Tela Preta:</strong> Dê <kbd>3 Toques</kbd> rápidos no fone (tecla <code>B</code>).</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const wsStatus = document.getElementById('ws-status');
+        const budsStatus = document.getElementById('buds-status');
+        const laserStatus = document.getElementById('laser-status');
+        let ws;
+        
+        function updateVal(id) {
+            document.getElementById(id + '-val').textContent = document.getElementById(id).value;
+        }
+
+        function sendSettings() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const mode = document.querySelector('input[name="usage-mode"]:checked').value;
+                const sensX = parseInt(document.getElementById('sens-x').value);
+                const sensY = parseInt(document.getElementById('sens-y').value);
+                const filter = document.getElementById('side-filter').value;
+
+                ws.send(JSON.stringify({
+                    type: "settings",
+                    mode: mode,
+                    sensX: sensX,
+                    sensY: sensY,
+                    filter: filter
+                }));
+            }
+        }
+
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8765');
+            
+            ws.onopen = () => {
+                wsStatus.textContent = 'Conectado';
+                wsStatus.style.color = '#10b981';
+                setTimeout(sendSettings, 500); // Envia configs iniciais logo após conectar
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === "telemetry") {
+                    budsStatus.textContent = `Recebendo dados (Fone ID: ${data.side})`;
+                    
+                    if (data.laser_active) {
+                        laserStatus.textContent = 'ATIVO';
+                        laserStatus.className = 'value active';
+                    } else {
+                        laserStatus.textContent = 'Pausado';
+                        laserStatus.className = 'value';
+                    }
+                }
+            };
+            
+            ws.onclose = () => {
+                wsStatus.textContent = 'Desconectado';
+                wsStatus.style.color = '#ef4444';
+                budsStatus.textContent = 'Aguardando conexão...';
+                laserStatus.textContent = 'Inativo';
+                laserStatus.className = 'value';
+                
+                setTimeout(connectWebSocket, 2000);
+            };
+            
+            ws.onerror = (error) => {
+                console.error("Erro WebSocket:", error);
+            };
+        }
+
+        // Inicia
+        connectWebSocket();
+    </script>
+</body>
+</html>

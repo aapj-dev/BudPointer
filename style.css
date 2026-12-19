@@ -1,0 +1,228 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 800px;
+    width: 100%;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+h1 {
+    font-size: 2.5rem;
+    color: #e2e8f0;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.badge {
+    background: #3b82f6;
+    color: white;
+    font-size: 0.9rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-weight: 600;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+/* Status Panel */
+.status-panel {
+    display: flex;
+    justify-content: space-between;
+    background: #1e293b;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: 1px solid #334155;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.status-item .label {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-item .value {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #e2e8f0;
+}
+
+.status-item.highlight .value.active {
+    color: #ef4444; /* Vermelho para indicar que o laser tá ativo */
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Controls */
+.controls-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.control-group {
+    background: #1e293b;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+.control-group h3 {
+    margin-bottom: 1rem;
+    color: #e2e8f0;
+    font-size: 1.2rem;
+}
+
+.control-group p.desc {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+/* Mode Selector */
+.mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.radio-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.radio-card input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.card-content {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.radio-card input:checked ~ .card-content {
+    border-color: #3b82f6;
+    background: #1e3a8a;
+}
+
+.card-content .icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.card-content h4 {
+    margin-bottom: 0.25rem;
+}
+
+.card-content p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+.radio-card input:checked ~ .card-content p {
+    color: #bfdbfe;
+}
+
+/* Sliders */
+.slider-container {
+    margin-bottom: 1rem;
+}
+
+.slider-container:last-child {
+    margin-bottom: 0;
+}
+
+.slider-container label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #3b82f6;
+}
+
+/* Select */
+select {
+    width: 100%;
+    padding: 0.75rem;
+    background: #0f172a;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+}
+select:focus {
+    border-color: #3b82f6;
+}
+
+/* Instructions */
+.instructions {
+    margin-top: 2rem;
+    background: #1e293b;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid #3b82f6;
+}
+.instructions h3 {
+    margin-bottom: 1rem;
+    color: #60a5fa;
+}
+.instructions ul {
+    list-style: none;
+}
+.instructions li {
+    margin-bottom: 0.75rem;
+    color: #cbd5e1;
+}
+.instructions kbd, .instructions code {
+    background: #334155;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Logs e arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
+
+# IDEs / Editores
+.vscode/
+.idea/
+
+# Artefatos locais de pesquisa/referência
+gbc_clone/
+PortFinder/
+ref_repo/
